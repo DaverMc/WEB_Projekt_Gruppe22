@@ -6,7 +6,7 @@ import { initSlotDialog, openModuleDialog } from "./slotdialog.js";
 import "./doubledslotdialog.js"
 import { initDoubledSlotDialog } from "./doubledslotdialog.js";
 import "./timetable.js"
-import { updateTimeTable, addSlot, initTimeTable } from "./timetable.js";
+import { updateTimeTable, initTimeTable } from "./timetable.js";
 import "./editslotdialog.js"
 import { initEditDialog } from "./editslotdialog.js";
 

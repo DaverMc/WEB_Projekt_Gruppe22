@@ -1,5 +1,6 @@
 import { loadModuleList, setClassForSlotType } from "./api.js";
-import { addSlot, removeSlot, updateTimeTable } from "./timetable.js";
+import { clearSlot, updateTimeTable } from "./timetable.js";
+import { addBooking, removeBooking } from "./bookings.js";
 
 export function initDoubledSlotDialog() {
      const doubleDialog = document.getElementById("doubled_slot_popup");
@@ -34,8 +35,8 @@ async function writeDoubledSlot(doubleDialog, overwrite) {
     const slotId = doubleDialog.dataset.slot;
     const module = data[moduleId];
     const slot = module.termine[slotId];
-    if(overwrite) removeSlot(slot, module);
-    addSlot(slot, module);
+    if(overwrite) clearSlot(slot);
+    addBooking(slot, module);
     updateTimeTable();
     doubleDialog.close();
 }

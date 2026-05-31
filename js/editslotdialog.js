@@ -1,5 +1,6 @@
 import { getSlot, loadModuleList } from "./api.js";
-import { removeSlot, updateTimeTable, setBookingNotes, getBooking } from "./timetable.js";
+import { updateTimeTable} from "./timetable.js";
+import { removeBooking, setBookingNotes, getBooking } from "./bookings.js";
 
 export function initEditDialog() {
     for(const td of document.querySelectorAll("#timetable td")) {
@@ -26,7 +27,7 @@ export function initEditDialog() {
         const data = await loadModuleList();
         const module = data[dialog.dataset.module];
         const slot = getSlot(module, dialog.dataset.slot);
-        removeSlot(slot, module);
+        removeBooking(slot, module);
         updateTimeTable();
         dialog.close();
     });

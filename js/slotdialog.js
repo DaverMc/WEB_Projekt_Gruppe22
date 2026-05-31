@@ -1,6 +1,7 @@
 import { loadModuleList, setClassForSlotType } from "./api.js";
 import { openDoubledSlotDialog } from "./doubledslotdialog.js";
-import { addSlot, updateTimeTable } from "./timetable.js";
+import { updateTimeTable } from "./timetable.js";
+import { addBooking } from "./bookings.js";
 
 export function initSlotDialog() {
     const dialog = document.getElementById("slot_popup");

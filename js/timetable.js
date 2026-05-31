@@ -1,7 +1,14 @@
-import { loadModuleList, setClassForSlotType, getSlot, getDate } from "./api.js";
+import { loadModuleList, setClassForSlotType, getSlot, getDate, changeWeek, getWeek } from "./api.js";
+import { removeBooking, addBooking, getBookingsJSON } from "./bookings.js";
 
+/**
+ * 1. Schritt Setzt die Woche auf 0 also die erste Woche eines Jahres
+ * 2. Schritt Lädt aus dem Local Storage die gebuchten Termine und zeichnet diese in den Stundenplan
+ * 3. Schritt fügt den Buttons zum einstellen der Kalenderwoche hinzu
+ * 
+ * @returns {undefined}
+ */
 export async function initTimeTable() {
-
     changeWeek(0);
     updateTimeTable();
 
@@ -17,10 +24,19 @@ export async function initTimeTable() {
     });
 }
 
+/**
+ * 1. Schritt Lädt die gebuchten Termine aus dem local storage
+ * 2. Schritt Lädt die Module Daten von der API
+ * 3. Schritt Setzt einmal alle <td> Elemente innerhalb des timetables zurück
+ * 4. Schritt Für jedes Booking wird ein neues div-Element eingefügt
+ * 5. Schritt Setzt das Datum dejedes Wochentags
+ * 
+ * @returns {undefined}
+ */
 export async function updateTimeTable() {
     const json = getBookingsJSON();
     if(!json) return;
-    const modulesData = await loadModuleList();
+    const moduleList = await loadModuleList();
 
     const table = document.getElementById("timetable");
     for(const td of table.querySelectorAll("td")) {
@@ -30,7 +46,7 @@ export async function updateTimeTable() {
     for(const booking of json) {
         const moduleID = booking.module;
         const slotId = booking.slot;
-        const module = modulesData[moduleID];
+        const module = moduleList[moduleID];
         let slot = getSlot(module, slotId);
 
         if(slot.wiederholung == "zweiwöchentlich" && getWeek() % 2 != 0) continue;
@@ -43,6 +59,11 @@ export async function updateTimeTable() {
     setDayDates(getWeek());
 }
 
+/**
+ * Setzt in jeder Spalte für den Wochentag das passende Datum
+ * 
+ * @param {int} week die Kalenderwoche 
+ */
 function setDayDates(week) {
     let i = 0;
     for(const th of document.querySelectorAll("thead tr th")) {
@@ -55,6 +76,12 @@ function setDayDates(week) {
     }
 }
 
+/**
+ * Erstellt ein div-Element für einen bestimmten Termin eines Moduls
+ * 
+ * @param {json} slot Ein Termin JSON-Objekt aus den Daten der API 
+ * @param {json} module Ein Modul JSON-Objekt aus den Daten der API
+ */
 function createSlotElement(slot, module) {
     const tableData = document.querySelector("#block" + slot.block + " ." + slot.tag.toLowerCase());
     const div = document.createElement("div");
@@ -78,82 +105,26 @@ function createSlotElement(slot, module) {
     tableData.appendChild(div);
 }
 
-export async function addSlot(slot, module) {
-    let json = getBookingsJSON();
-    for(const b of json) {
-        if(b.slot == slot.id && b.module == module.id - 1) return;
-    }
-    json.push(createBookingEntry(slot, module));
-    console.log(json);
-    setBookingsJSON(json);
-}
+/**
+ * Löscht einen kompletten Slot auf Basis eines gebuchten Termins
+ * 
+ * @param {json} slot Ein Termin JSON-Objekt aus den Daten der API
+ */
+export async function clearSlot(slot) {
+    const tableData = document.querySelector("#block" + slot.block + " ." + slot.tag.toLowerCase());
+    const moduleList = loadModuleList();
 
-export async function removeSlot(slot, module) {
-    let json = getBookingsJSON();
-    if(!json) return;
-
-    let i = 0;
-    for(const b of json) {
-        if(b.slot == slot.id && b.module == module.id -1) break;
-        else i++;
+    for(const div of document.querySelectorAll("div")) {
+        console.log(div.dataset.module, div.dataset.slot);
+        const module = moduleList[div.dataset.module];
+        const foundSlot = getSlot(module, div.dataset.slot);
+        removeBooking(foundSlot, module);
     }
 
-    json.splice(i, 1);
-    setBookingsJSON(json);
+    tableData.innerHTML = "";
 }
 
-function getBookingsJSON() {
-    const jsonS = localStorage.getItem("bookings");
-    if(jsonS == null) return [];
-    return JSON.parse(jsonS);
-}
 
-export function setBookingNotes(slot, module, notes) {
-    const json = getBookingsJSON();
-    let i = 0;
-    for(const b of json) {
-        if(b.slot == slot.id && b.module == module.id - 1) {
-            json.splice(i, 1);
-            b.notes = notes;
-            json.push(b);
-            setBookingsJSON(json);
-            break;
-        }
-        i++;
-    }
-}
 
-export function getBooking(slot, module) {
-    const json = getBookingsJSON();
-    for(const b of json)
-        if(b.slot == slot.id && b.module == module.id - 1) return b;
-    return []
-}
 
-function setBookingsJSON(json) {
-    localStorage.setItem("bookings", JSON.stringify(json));
-}
 
-function createBookingEntry(slot, module) {
-    return {
-        module: module.id - 1,
-        slot: slot.id,
-        notes: ""
-    };
-}
-
-function changeWeek(delta) {
-    const raw = localStorage.getItem("week");
-    let json = {week: 1};
-    if(raw) json = JSON.parse(raw);
-    json.week = json.week + delta;
-    if(json.week > 52) json.week = 52;
-    else if(json.week <= 1) json.week = 1;
-    localStorage.setItem("week", JSON.stringify(json));
-}
-
-function getWeek() {
-    const raw = localStorage.getItem("week");
-    if(!raw) return 0;
-    return JSON.parse(raw).week;
-}
