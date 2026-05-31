@@ -5,7 +5,7 @@
  */
 export function getBookingsJSON() {
     const jsonS = localStorage.getItem("bookings");
-    if(jsonS == null) return [];
+    if (jsonS == null) return [];
     return JSON.parse(jsonS);
 }
 
@@ -28,8 +28,8 @@ export function setBookingsJSON(bookingList) {
  */
 export function getBooking(slot, module) {
     const json = getBookingsJSON();
-    for(const b of json)
-        if(b.slot == slot.id && b.module == module.id - 1) return b;
+    for (const b of json)
+        if (b.slot == slot.id && b.module == module.id - 1) return b;
     return []
 }
 
@@ -45,10 +45,10 @@ export function getBooking(slot, module) {
 export async function addBooking(slot, module) {
     let json = getBookingsJSON();
 
-    for(const b of json) {
-        if(b.slot == slot.id && b.module == module.id - 1) return;
+    for (const b of json) {
+        if (b.slot == slot.id && b.module == module.id - 1) return;
     }
-    
+
     json.push(createBookingEntry(slot, module));
     setBookingsJSON(json);
 }
@@ -78,12 +78,12 @@ function createBookingEntry(slot, module) {
  */
 export async function removeBooking(slot, module) {
     let json = getBookingsJSON();
-    if(!json) return;
+    if (!json) return;
 
     let i = -1;
-    for(const booking of json) {
+    for (const booking of json) {
         i++;
-        if(booking.slot == slot.id && booking.module == module.id -1) break;
+        if (booking.slot == slot.id && booking.module == module.id - 1) break;
     }
 
     json.splice(i, 1);
@@ -101,8 +101,8 @@ export async function removeBooking(slot, module) {
 export function setBookingNotes(slot, module, notes) {
     const json = getBookingsJSON();
     let i = 0;
-    for(const booking of json) {
-        if(booking.slot == slot.id && booking.module == module.id - 1) {
+    for (const booking of json) {
+        if (booking.slot == slot.id && booking.module == module.id - 1) {
             json.splice(i, 1);
             booking.notes = notes;
             json.push(booking);

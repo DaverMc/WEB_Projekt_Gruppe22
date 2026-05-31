@@ -1,28 +1,12 @@
-"use strict";
-import "./api.js";
 import { loadModuleList } from "./api.js";
-import "./slotdialog.js";
-import { initSlotDialog, openModuleDialog } from "./slotdialog.js";
-import "./doubledslotdialog.js"
-import { initDoubledSlotDialog } from "./doubledslotdialog.js";
-import "./timetable.js"
-import { updateTimeTable, initTimeTable } from "./timetable.js";
-import "./editslotdialog.js"
-import { initEditDialog } from "./editslotdialog.js";
+import { openModuleDialog } from "./slotdialog.js";
 
-document.addEventListener("DOMContentLoaded", function () {
-    fillModuleList();
-
-    initSlotDialog();
-
-    initDoubledSlotDialog();
-
-    initEditDialog();
-
-    initTimeTable();
-});
-
-async function fillModuleList() {
+/**
+ * Füllt die Liste der Module mit HTML-Elementen aus Basis der Daten aus der API
+ * 
+ * @returns {undefined}
+ */
+export async function fillModuleList() {
     const selector = document.getElementById("module_selector");
     const json = await loadModuleList();
     for (const module of json) {
@@ -31,6 +15,13 @@ async function fillModuleList() {
     }
 }
 
+
+/**
+ * Erstellt ein HTML Element welches die Daten für das Modul beinhält
+ * 
+ * @param {JSON} module Ein Modul JSON-Objekt aus den Daten der API
+ * @returns {HTMLLIElement} 
+ */
 function createModuleEntry(module) {
     const li = document.createElement("li");
     li.dataset.id = module.id;
@@ -55,6 +46,12 @@ function createModuleEntry(module) {
     return li;
 }
 
+/**
+ * Erstellt die Beschreibung eines Moduls
+ * 
+ * @param {JSON} module Ein Modul JSON-Objekt aus den Daten der API
+ * @returns {HTMLDetailsElement}
+ */
 function createModuleDescription(module) {
     const details = document.createElement("details");
 

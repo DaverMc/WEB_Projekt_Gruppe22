@@ -42,11 +42,27 @@ export function setClassForSlotType(slot, div) {
     }
 }
 
+/**
+ * Holt aus einem Modul den passenden Termin für die Id
+ * 
+ * @param {JSON} module 
+ * @param {int} slotId 
+ * @returns {JSON} Einen Termin
+ */
 export function getSlot(module, slotId) {
-    for(const s of module.termine) 
-        if(s.id == slotId) return s; 
+    for (const s of module.termine)
+        if (s.id == slotId) return s;
 }
 
+/**
+ * Gibt für eine Kalenderwoche und einen Wochentag das entsprechende Datum
+ * 
+ * Allerdings ausschließlich im Kalenderjahr 2026
+ * 
+ * @param {int} week 
+ * @param {int} day 
+ * @returns 
+ */
 export function getDate(week, day) {
     const dayOfYear = (week - 1) * 7 + day;
     const date = new Date(2025, 11, 29); //Montag in Kalenderwoche 1
@@ -54,18 +70,28 @@ export function getDate(week, day) {
     return date;
 }
 
+/**
+ * Ändert die aktuelle Kalenderwoche im Local Storage
+ * 
+ * @param {int} delta 
+ */
 export function changeWeek(delta) {
     const raw = localStorage.getItem("week");
-    let json = {week: 1};
-    if(raw) json = JSON.parse(raw);
+    let json = { week: 1 };
+    if (raw) json = JSON.parse(raw);
     json.week = json.week + delta;
-    if(json.week > 52) json.week = 52;
-    else if(json.week <= 1) json.week = 1;
+    if (json.week > 52) json.week = 52;
+    else if (json.week <= 1) json.week = 1;
     localStorage.setItem("week", JSON.stringify(json));
 }
 
+/**
+ * Gibt die aktuelle Kalenderwoche aus dem LocalStorage wieder
+ * 
+ * @returns {int} die aktuelle Kalenderwoche
+ */
 export function getWeek() {
     const raw = localStorage.getItem("week");
-    if(!raw) return 0;
+    if (!raw) return 0;
     return JSON.parse(raw).week;
 }
